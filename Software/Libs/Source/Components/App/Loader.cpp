@@ -1,6 +1,3 @@
-#include "TaskPower.hpp"
-#include "FreeRTOS.h"
-#include "task.h"
 /**
  ******************************************************************************
  * @file    AppLoader.сpp
@@ -40,6 +37,9 @@
  */
 
 #include "App/Loader.hpp"
+#include "TaskPower.hpp"
+#include "FreeRTOS.h"
+#include "task.h"
 #include "App/ImageHeap.hpp"
 
 #include <cassert>

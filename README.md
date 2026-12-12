@@ -1,5 +1,7 @@
 # UNA Watch kernel
 
+**Experimental v1.7.0 power profiler fork:** [setup, report and limitations](POWER.md).
+
 The firmware that runs on the UNA Watch. With it you can build the same kernel image that UNA Watch Ltd. releases, and install it on your watch.
 
 Pull requests are welcome against `main`. To write apps for the watch, see the [UNA SDK](https://github.com/UNAWatch/una-sdk).

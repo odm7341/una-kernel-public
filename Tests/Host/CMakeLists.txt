@@ -199,4 +199,9 @@ target_compile_definitions(una-host-tests PRIVATE
 )
 
 enable_testing()
+add_executable(task-power-test TaskPowerTest.cpp)
+target_include_directories(task-power-test PRIVATE "${UNA_KERNEL_ROOT}/Software/App/UnaWatch-CubeIDE/Core/Inc")
+add_test(NAME task-power COMMAND task-power-test)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+add_test(NAME power-report COMMAND "${Python3_EXECUTABLE}" -B "${UNA_KERNEL_ROOT}/Tests/Host/test_power_report.py")
 add_test(NAME una-host-tests COMMAND una-host-tests)

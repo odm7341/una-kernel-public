@@ -17,6 +17,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include <cstdio>
+#include <cstring>
 
 #define LOG_MODULE_PRX      "BatteryLogger"
 #define LOG_MODULE_LEVEL    LOG_LEVEL_INFO
@@ -207,7 +208,7 @@ void BatteryLogger::thread()
     taskENTER_CRITICAL();
     auto* pending = TaskPower::counter.rotate(0, true);
     taskEXIT_CRITICAL();
-    if (pending) *pending = {};
+    if (pending) std::memset(pending, 0, sizeof(*pending));
     mProfile.close();
     Power::GetInstance().detachStatusCallback(this);
     mLogger.close();
@@ -292,7 +293,7 @@ void BatteryLogger::writeRecord(Reason reason)
     if (!count) emit({});
     if (window) {
         for (const auto& r : window->rows) if (r.dispatches) emit(r);
-        *window = {};
+        std::memset(window, 0, sizeof(*window));
     }
 }
 
