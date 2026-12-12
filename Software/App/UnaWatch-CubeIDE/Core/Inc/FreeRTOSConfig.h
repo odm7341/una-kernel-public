@@ -197,10 +197,10 @@ header file. */
 #endif
 
 extern void vApplicationTaskSwitchedOutHook();
-extern void vApplicationTaskSwitchedInHook();
+extern void vApplicationTaskSwitchedInHook(unsigned long number, const char* name);
 
 #define traceTASK_SWITCHED_OUT()    vApplicationTaskSwitchedOutHook()
-#define traceTASK_SWITCHED_IN()     vApplicationTaskSwitchedInHook()
+#define traceTASK_SWITCHED_IN()     vApplicationTaskSwitchedInHook(pxCurrentTCB->uxTCBNumber, pxCurrentTCB->pcTaskName)
 
 /* USER CODE END Defines */
 

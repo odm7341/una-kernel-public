@@ -12,6 +12,11 @@
  ******************************************************************************/
 #include "Loggers/BatteryLogger.hpp"
 #include "System.hpp"
+#include "TaskPower.hpp"
+#include "UsTimer.hpp"
+#include "FreeRTOS.h"
+#include "task.h"
+#include <cstdio>
 
 #define LOG_MODULE_PRX      "BatteryLogger"
 #define LOG_MODULE_LEVEL    LOG_LEVEL_INFO
@@ -163,6 +168,15 @@ void BatteryLogger::thread()
         return;
     }
 
+    mProfile.setNaming(mFolderName, "profile", Driver::System::GetDeviceIdStr());
+    mProfile.setRetention(skKeepNewest);
+    mProfile.setMaxFileBytes(skMaxFileBytes);
+    mProfile.setFlushInterval(skFlushIntervalMs);
+    if (mProfile.open()) {
+        // A snapshot can exceed the stream buffer. Only this worker may wait.
+        mProfile.setWriteTimeout(50);
+        Driver::UsTimer::Init();
+    }
     initGuard.success();   // state -> Running; caller's init() unblocks with true
 
     // Seed initial sample(s) so the file starts with current state.
@@ -190,6 +204,11 @@ void BatteryLogger::thread()
 
     // Teardown (thread-owned, mirror of setup in reverse).
     mPeriodicTimer.stop();
+    taskENTER_CRITICAL();
+    auto* pending = TaskPower::counter.rotate(0, true);
+    taskEXIT_CRITICAL();
+    if (pending) *pending = {};
+    mProfile.close();
     Power::GetInstance().detachStatusCallback(this);
     mLogger.close();
 }
@@ -235,6 +254,46 @@ void BatteryLogger::writeRecord(Reason reason)
     // they survive a power loss inside the flush interval; periodic samples stay
     // coalesced to spare the flash.
     mLogger.stopRecord(reason != Reason::PERIODIC);
+
+    if (!mProfile.isOpened()) return;
+    const auto ms = static_cast<uint32_t>(Driver::System::GetTimeMs());
+    const bool usb = mPmic.isUsbDetected();
+    const bool charging = mPmic.isCharging();
+    taskENTER_CRITICAL();
+    auto* window = TaskPower::counter.rotate(Driver::UsTimer::GetTicks(), reason == Reason::SHUTDOWN);
+    taskEXIT_CRITICAL();
+    uint32_t count = 0;
+    if (window) {
+        for (const auto& r : window->rows) if (r.dispatches) ++count;
+    }
+    auto emit = [&](const TaskPower::Row& r) {
+        char id[17];
+        std::snprintf(id, sizeof(id), "%08lX%08lX", static_cast<unsigned long>(r.app >> 32),
+                      static_cast<unsigned long>(r.app));
+        const char role[] = {r.role, 0};
+        mProfile.startRecord();
+        mProfile.append(static_cast<uint32_t>(mSeq - 1));
+        mProfile.append(ms);
+        mProfile.append(reasonToStr(reason));
+        mProfile.append(usb);
+        mProfile.append(charging);
+        mProfile.append(t.qh, 3);
+        mProfile.append(count);
+        mProfile.append(window ? window->dropped : uint32_t(0));
+        mProfile.append(r.number);
+        mProfile.append(role);
+        mProfile.append(id);
+        mProfile.append(r.name);
+        mProfile.append(r.dispatches);
+        mProfile.append(static_cast<uint32_t>(r.cycles >> 32));
+        mProfile.append(static_cast<uint32_t>(r.cycles));
+        mProfile.stopRecord();
+    };
+    if (!count) emit({});
+    if (window) {
+        for (const auto& r : window->rows) if (r.dispatches) emit(r);
+        *window = {};
+    }
 }
 
 } // namespace Component

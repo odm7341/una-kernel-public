@@ -67,7 +67,8 @@ public:
      * @brief Constructor.
      * @param appName: Application name.
      */
-    Loader(const char* appName) : mAppName(appName)
+    Loader(const char* appName, uint64_t app = 0, char role = 'K')
+        : mAppName(appName), mProfileApp(app), mProfileRole(role)
     {}
 
     /**
@@ -120,6 +121,8 @@ private:
 
     /// Application name
     const char* mAppName;
+    uint64_t mProfileApp;
+    char mProfileRole;
 
     /// Why the last load() failed, for the message the launcher shows.
     /// Nearly every bail-out in load() is the image being unreadable or

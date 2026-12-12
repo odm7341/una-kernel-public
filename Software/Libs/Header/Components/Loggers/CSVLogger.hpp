@@ -59,6 +59,7 @@ public:
     void setFlushInterval(uint32_t ms);
 
     bool open();
+    void setWriteTimeout(uint32_t ms) { mWriter.setWriteTimeout(ms); }
     bool isOpened();
     bool close();
 

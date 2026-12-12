@@ -1,3 +1,6 @@
+#include "TaskPower.hpp"
+#include "FreeRTOS.h"
+#include "task.h"
 /**
  ******************************************************************************
  * @file    AppLoader.сpp
@@ -269,6 +272,11 @@ bool Loader::runAPP(const App::UappHeader &header, const SectionPointers &sectio
             .priority   = osPriorityNormal
     };
 
+    // A statically allocated FreeRTOS task's handle is its control block.
+    // Register before creation: the new task can run before osThreadNew returns.
+    taskENTER_CRITICAL();
+    ::TaskPower::counter.bind(&mControlBlock, mProfileApp, mProfileRole);
+    taskEXIT_CRITICAL();
     // Pass GOT table address to r9 as argument to the function
     mHandle = osThreadNew(entry, sections.got, &kAttr);
 
@@ -277,6 +285,9 @@ bool Loader::runAPP(const App::UappHeader &header, const SectionPointers &sectio
                                                                            sections.stack);
 
     if (mHandle == nullptr) {
+        taskENTER_CRITICAL();
+        ::TaskPower::counter.bind(&mControlBlock, 0, 0);
+        taskEXIT_CRITICAL();
         // NOT a memory failure. kAttr supplies both cb_mem and stack_mem, so
         // cmsis_os2.c takes the xTaskCreateStatic branch and never asks the
         // FreeRTOS heap for anything. A null handle here means the attributes
@@ -302,6 +313,9 @@ void Loader::unload()
 
     if (mHandle) {
         osThreadTerminate(mHandle);
+        taskENTER_CRITICAL();
+        ::TaskPower::counter.bind(&mControlBlock, 0, 0);
+        taskEXIT_CRITICAL();
         mHandle = nullptr;
     }
 

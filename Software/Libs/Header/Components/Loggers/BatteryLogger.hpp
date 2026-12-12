@@ -93,6 +93,7 @@ private:
     void writeRecord(Reason reason);
 
     CSVLogger   mLogger;
+    CSVLogger   mProfile{"Seq,UptimeMs,Trigger,USB,Charging,QH,Tasks,Dropped,Task,Role,AppID,Name,Dispatches,CyclesHi,CyclesLo"};
     Pmic&       mPmic;
     FuelGauge&  mFuelGauge;
 

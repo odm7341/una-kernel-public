@@ -31,6 +31,8 @@
 #endif // (USE_SYSTEM_SLEEP == 1)
 
 #include "HeapStackMonitor.hpp"
+#include "TaskPower.hpp"
+#include "UsTimer.hpp"
 #include "ErrorMonitor.hpp"
 #include "Observer.hpp"
 
@@ -843,16 +845,20 @@ extern "C" void vApplicationStackOverflowHook(xTaskHandle xTask,
 }
 
 volatile TaskHandle_t lastSwitchedInTask = 0;
+TaskPower::Counter TaskPower::counter{};
 volatile TaskHandle_t lastSwitchedOutTask = 0;
 
 extern "C" void vApplicationTaskSwitchedOutHook()
 {
+    if (TaskPower::counter.active) TaskPower::counter.leave(Driver::UsTimer::GetTicks());
     lastSwitchedOutTask = xTaskGetCurrentTaskHandle();
 }
 
-extern "C" void vApplicationTaskSwitchedInHook()
+extern "C" void vApplicationTaskSwitchedInHook(unsigned long number, const char* name)
 {
     lastSwitchedInTask = xTaskGetCurrentTaskHandle();
+    if (TaskPower::counter.active)
+        TaskPower::counter.enter(number, name, lastSwitchedInTask, Driver::UsTimer::GetTicks());
 }
 
 #if (USE_SYSTEM_SLEEP == 0 && configUSE_TICKLESS_IDLE == 2 )
