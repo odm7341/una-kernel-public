@@ -94,7 +94,7 @@ public:
      */
     virtual void play(const Note melody[], uint8_t len, uint8_t loop = 0) override;
 
-    void playSoft(const Note melody[], uint8_t len);
+    void playAtStrength(const Note melody[], uint8_t len, uint8_t percent);
 
     /**
      * @brief   Check whether the vibro is playing.

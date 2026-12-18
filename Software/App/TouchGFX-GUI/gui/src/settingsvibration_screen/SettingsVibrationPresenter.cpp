@@ -22,6 +22,24 @@ void SettingsVibrationPresenter::deactivate()
 
 }
 
+uint8_t SettingsVibrationPresenter::strength() const
+{
+    return model->getLocalSettings().vibrationStrength;
+}
+
+void SettingsVibrationPresenter::previewStrength(uint8_t value)
+{
+    model->resetIdleTimer();
+    model->previewVibration(value);
+}
+
+void SettingsVibrationPresenter::saveStrength(uint8_t value)
+{
+    auto settings = model->getLocalSettings();
+    settings.vibrationStrength = value;
+    model->saveLocalSettings(settings);
+}
+
 void SettingsVibrationPresenter::saveButtons(bool state)
 {
     WatchSettingsLocal sett = model->getLocalSettings();

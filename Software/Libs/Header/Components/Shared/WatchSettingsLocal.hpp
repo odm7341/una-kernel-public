@@ -216,6 +216,7 @@ struct WatchSettingsLocal {
     /// deliberately not affected.
     bool alertMutedFlag = false;
     Notification vibro;                             ///< Vibration notification settings.
+    uint8_t vibrationStrength = 50;                 ///< Button and phone haptics, percent.
     Notification sound;                             ///< Sound notification settings.
     GpsPowerMode gpsPowerMode = GPS_PM_STANDARD;    ///< GPS power consumption mode setting.
     Clock clock;                                    ///< Watch face clock settings.
@@ -239,6 +240,7 @@ struct WatchSettingsLocal {
     {
         return (alertMutedFlag == other.alertMutedFlag &&
                 vibro == other.vibro &&
+                vibrationStrength == other.vibrationStrength &&
                 sound == other.sound &&
                 gpsPowerMode == other.gpsPowerMode &&
                 clock == other.clock &&

@@ -20,6 +20,9 @@ protected:
     bool mButtons {};
     bool mMsgCalls {};
     bool mAlerts {};
+    bool mEditingStrength = false;
+    uint8_t mStrength = 50;
+    void showStrength();
 
     virtual void handleKeyEvent(uint8_t key) override;
 };

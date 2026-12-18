@@ -300,6 +300,7 @@ enum Id {
     ID_MSG_AND_CALLS,
     ID_ALERTS,
 
+    ID_STRENGTH,
     ID_COUNT,   // Number of items in the vibration settings menu
     ID_DEFAULT = ID_BUTTONS,
 };

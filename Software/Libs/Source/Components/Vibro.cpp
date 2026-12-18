@@ -244,9 +244,13 @@ void Vibro::play(const Note melody[], uint8_t len, uint8_t loop)
     playWithGain(melody, len, loop, Hardware::DRV2625::DigMemGain::GAIN_100);
 }
 
-void Vibro::playSoft(const Note melody[], uint8_t len)
+void Vibro::playAtStrength(const Note melody[], uint8_t len, uint8_t percent)
 {
-    playWithGain(melody, len, 0, Hardware::DRV2625::DigMemGain::GAIN_50);
+    using Gain = Hardware::DRV2625::DigMemGain;
+    const auto gain = percent == 25 ? Gain::GAIN_25 :
+                      percent == 75 ? Gain::GAIN_75 :
+                      percent == 100 ? Gain::GAIN_100 : Gain::GAIN_50;
+    playWithGain(melody, len, 0, gain);
 }
 
 void Vibro::playWithGain(const Note melody[], uint8_t len, uint8_t loop,

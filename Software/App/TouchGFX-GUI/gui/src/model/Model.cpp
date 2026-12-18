@@ -709,7 +709,7 @@ void Model::phoneNotificationPlay()
     if (mSettings.local.vibro.msgCalls) {
         G2BEvent::VibroCtrl vdata {};
         vdata.notes[0].effect = Interface::IVibro::ALERT_1000MS_100;
-        vdata.soft = true;
+        vdata.strength = mSettings.local.vibrationStrength;
         vdata.num = 1;
         mBackend.sendEventToBackend(vdata);
         mNotificationVibroStarted = true;
@@ -876,6 +876,15 @@ const WatchSettings& Model::getCommonSettings()
 const WatchSettingsLocal& Model::getLocalSettings()
 {
     return mSettings.local;
+}
+
+void Model::previewVibration(uint8_t strength)
+{
+    G2BEvent::VibroCtrl preview {};
+    preview.notes[0].effect = Interface::IVibro::STRONG_BUZZ_100;
+    preview.num = 1;
+    preview.strength = strength;
+    mBackend.sendEventToBackend(preview);
 }
 
 void Model::saveLocalSettings(const WatchSettingsLocal &sett)

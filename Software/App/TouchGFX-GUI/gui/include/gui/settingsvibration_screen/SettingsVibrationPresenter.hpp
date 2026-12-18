@@ -32,6 +32,9 @@ public:
     void saveButtons(bool state);
     void saveMsgCalls(bool state);
     void saveAlerts(bool state);
+    uint8_t strength() const;
+    void previewStrength(uint8_t value);
+    void saveStrength(uint8_t value);
 
 private:
     SettingsVibrationPresenter();

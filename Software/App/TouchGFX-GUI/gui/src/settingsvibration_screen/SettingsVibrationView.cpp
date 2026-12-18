@@ -33,6 +33,33 @@ void SettingsVibrationView::setupScreen()
     pS->setMsgTypedTextId(T_TMP_SEMIBOLD_25);
     setAlerts(mAlerts);
 
+    mEditingStrength = false;
+    mStrength = presenter->strength();
+    showStrength();
+}
+
+void SettingsVibrationView::showStrength()
+{
+    constexpr auto id = Gui::Config::Menu::Top::Settings::Vibration::ID_STRENGTH;
+    auto* selected = menu.getSelectedItem(id);
+    auto* other = menu.getNotSelectedItem(id);
+    touchgfx::Unicode::UnicodeChar label[32];
+    const char* text = "Strength";
+    if (mEditingStrength) {
+        switch (mStrength) {
+            case 25: text = "Extra soft"; break;
+            case 50: text = "Soft"; break;
+            case 75: text = "Medium"; break;
+            case 100: text = "Strong"; break;
+        }
+    }
+    touchgfx::Unicode::UnicodeChar name[16];
+    touchgfx::Unicode::fromUTF8(reinterpret_cast<const uint8_t*>(text), name, 16);
+    touchgfx::Unicode::snprintf(label, 32, "%s %d%%", name, static_cast<int>(mStrength));
+    selected->config(label);
+    selected->setMsgTypedTextId(T_TMP_SEMIBOLD_20);
+    other->config(label);
+    other->setMsgTypedTextId(T_TMP_SEMIBOLD_20);
     menu.invalidate();
 }
 
@@ -94,6 +121,22 @@ void SettingsVibrationView::setAlerts(bool state)
 
 void SettingsVibrationView::handleKeyEvent(uint8_t key)
 {
+    if (mEditingStrength) {
+        if (key == Gui::Config::Button::L1 || key == Gui::Config::Button::L2) {
+            if (key == Gui::Config::Button::L1) {
+                mStrength = mStrength == 100 ? 25 : mStrength + 25;
+            } else {
+                mStrength = mStrength == 25 ? 100 : mStrength - 25;
+            }
+            presenter->previewStrength(mStrength);
+        } else if (key == Gui::Config::Button::R1 || key == Gui::Config::Button::R2) {
+            if (key == Gui::Config::Button::R1) presenter->saveStrength(mStrength);
+            else mStrength = presenter->strength();
+            mEditingStrength = false;
+        }
+        showStrength();
+        return;
+    }
     if (key == Gui::Config::Button::L1) {
         menu.selectPrev();
     }
@@ -106,6 +149,11 @@ void SettingsVibrationView::handleKeyEvent(uint8_t key)
         uint32_t id = menu.getSelectedItem();
 
         switch (id) {
+            case Gui::Config::Menu::Top::Settings::Vibration::ID_STRENGTH:
+                mEditingStrength = true;
+                showStrength();
+                presenter->previewStrength(mStrength);
+                break;
             case Gui::Config::Menu::Top::Settings::Vibration::ID_BUTTONS:
                 mButtons = !mButtons;
                 setButtons(mButtons);

@@ -132,6 +132,9 @@ bool LocalManager::parse(const char*         buff,
     r.get("vibro.buttons",  settings.vibro.buttons);
     r.get("vibro.msgCalls", settings.vibro.msgCalls);
     r.get("vibro.alerts",   settings.vibro.alerts);
+    uint32_t strength = 50;
+    settings.vibrationStrength = r.get("vibro.strength", strength) && strength >= 25 &&
+        strength <= 100 && strength % 25 == 0 ? static_cast<uint8_t>(strength) : 50;
 
     // A file written before the clock settings existed carries no "clock" map,
     // so the defaults (24-hour, no seconds, day-before-month date order) are
@@ -234,6 +237,7 @@ size_t LocalManager::create(const WatchSettingsLocal& settings,
         w.add("buttons", settings.vibro.buttons);
         w.add("msgCalls", settings.vibro.msgCalls);
         w.add("alerts", settings.vibro.alerts);
+        w.add("strength", settings.vibrationStrength);
     }
 
     {

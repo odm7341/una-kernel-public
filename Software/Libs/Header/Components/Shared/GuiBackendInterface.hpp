@@ -70,7 +70,7 @@ struct BuzzerCtrl {
 struct VibroCtrl {
     Interface::IVibro::Note notes[Interface::IVibro::skMaxNotes];
     uint8_t num;
-    bool soft;
+    uint8_t strength; // Zero selects normal system alert playback.
 };
 
 struct BleStartPairing {};

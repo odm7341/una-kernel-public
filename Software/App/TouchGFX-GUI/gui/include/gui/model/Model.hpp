@@ -131,6 +131,7 @@ public:
     const WatchSettings& getCommonSettings();
     const WatchSettingsLocal& getLocalSettings();
     void saveLocalSettings(const WatchSettingsLocal &sett);
+    void previewVibration(uint8_t strength);
     void resetSettings();
 
     // Selects which value the shared clock "FORMAT" picker edits: the time
