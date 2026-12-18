@@ -647,7 +647,11 @@ void Backend::guiHandler(const G2BEvent::VibroCtrl &evt)
     // the app-side REQUEST_VIBRO_PLAY handler in Application.cpp. Without this
     // the mute flag left phone-notification and low-battery alerts vibrating.
     if (!settings.alertMutedFlag) { // Alerts from GUI
-        Vibro::GetInstance().play(evt.notes, evt.num);
+        if (evt.soft) {
+            Vibro::GetInstance().playSoft(evt.notes, evt.num);
+        } else {
+            Vibro::GetInstance().play(evt.notes, evt.num);
+        }
     }
 }
 
@@ -2089,7 +2093,9 @@ void Backend::onPress(Interface::IButtons::Id id)
     }
 
     if (settings.vibro.buttons) {
-        Vibro::GetInstance().play(Interface::IVibro::SHARP_CLICK_100);
+        Interface::IVibro::Note click{};
+        click.effect = Interface::IVibro::SHARP_CLICK_100;
+        Vibro::GetInstance().playSoft(&click, 1);
     }
 }
 
@@ -2744,4 +2750,3 @@ void Backend::onDailyValuesChange(DailyHealth::DailyRecord record)
 
     sendEventToGui(dh);
 }
-

@@ -241,6 +241,17 @@ void Vibro::play(uint8_t effect)
 
 void Vibro::play(const Note melody[], uint8_t len, uint8_t loop)
 {
+    playWithGain(melody, len, loop, Hardware::DRV2625::DigMemGain::GAIN_100);
+}
+
+void Vibro::playSoft(const Note melody[], uint8_t len)
+{
+    playWithGain(melody, len, 0, Hardware::DRV2625::DigMemGain::GAIN_50);
+}
+
+void Vibro::playWithGain(const Note melody[], uint8_t len, uint8_t loop,
+                         Hardware::DRV2625::DigMemGain gain)
+{
     if (!mIsInit || !mIsOn) {
         return;
     }
@@ -255,6 +266,12 @@ void Vibro::play(const Note melody[], uint8_t len, uint8_t loop)
     bool status = true;
 
     mDRV2625.stop();    // Stop previous melody
+
+    // Gain persists across effects. Set it under the playback lock every time
+    // so a soft notification cannot attenuate the next alarm.
+    if (!mDRV2625.setDigMemGain(gain)) {
+        LOG_ERROR("setDigMemGain() failed\n");
+    }
 
     for (uint8_t i = 0; i < len; i++) {
         if (melody[i].effect != Effect::NO_EFFECT) {

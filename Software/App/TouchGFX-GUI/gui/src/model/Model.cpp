@@ -709,6 +709,7 @@ void Model::phoneNotificationPlay()
     if (mSettings.local.vibro.msgCalls) {
         G2BEvent::VibroCtrl vdata {};
         vdata.notes[0].effect = Interface::IVibro::ALERT_1000MS_100;
+        vdata.soft = true;
         vdata.num = 1;
         mBackend.sendEventToBackend(vdata);
         mNotificationVibroStarted = true;
@@ -2030,4 +2031,3 @@ void Model::accessoryRemember(const B2GEvent::AccessoryScanResult &dev)
     r.kind = dev.kind;
     mBackend.sendEventToBackend(r);
 }
-

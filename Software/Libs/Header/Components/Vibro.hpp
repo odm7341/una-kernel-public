@@ -94,6 +94,8 @@ public:
      */
     virtual void play(const Note melody[], uint8_t len, uint8_t loop = 0) override;
 
+    void playSoft(const Note melody[], uint8_t len);
+
     /**
      * @brief   Check whether the vibro is playing.
      * @retval  'true' if playing, 'false' otherwise.
@@ -106,6 +108,8 @@ public:
     virtual void stop() override;
 
 private:
+    void playWithGain(const Note melody[], uint8_t len, uint8_t loop,
+                      Hardware::DRV2625::DigMemGain gain);
 
     // DRV2625 chip is OK and initialized
     bool mIsInit = false;

@@ -70,6 +70,7 @@ struct BuzzerCtrl {
 struct VibroCtrl {
     Interface::IVibro::Note notes[Interface::IVibro::skMaxNotes];
     uint8_t num;
+    bool soft;
 };
 
 struct BleStartPairing {};

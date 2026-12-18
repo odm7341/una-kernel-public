@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ main, power-profiler-v1.7.0 ]
+    branches: [ main, power-profiler-v1.7.0, softer-haptics-v1.7.0 ]
     tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
@@ -57,7 +57,7 @@ jobs:
 
       - name: Build
         env:
-          BUILD_VERSION: ${{ github.ref_name == 'power-profiler-v1.7.0' && '1.7.0-prof1' || env.BUILD_VERSION }}
+          BUILD_VERSION: ${{ github.ref_name == 'softer-haptics-v1.7.0' && '1.7.0-soft1' || github.ref_name == 'power-profiler-v1.7.0' && '1.7.0-prof1' || env.BUILD_VERSION }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           . SDK/Utilities/Scripts/build-cube/find-cube.sh
